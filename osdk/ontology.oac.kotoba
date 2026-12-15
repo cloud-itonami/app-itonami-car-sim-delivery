@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-car-sim-delivery
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.carsimdelivery.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-car-sim-delivery")
+  (:iri-base "https://itonami.cloud/ns/car-sim-delivery#")
+
+  (class :car-sim-delivery/DeliverySurface
+    (:extends [:kotoba/Resource])
+    (:implements [:car-sim-delivery/DomainGovernedArtifact])
+    (:primary-key :car-sim-delivery/entityId)
+    (:required [:car-sim-delivery/entityId :car-sim-delivery/surfaceName :car-sim-delivery/hostDomain :car-sim-delivery/isLive :car-sim-delivery/lastDeployedAt])
+    (:invariant "A WasmArtifact linked via surfaceHostsArtifact must have a non-empty sha256Digest and its isValidated boolean must match the most recent Ope")
+    (:meaning "Ensures that every WASM artifact linked to a delivery surface has a verified SHA-256 digest and that isValidated reflects the actual WebAsse"))
+
+  (class :car-sim-delivery/WasmArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:car-sim-delivery/DomainGovernedArtifact])
+    (:primary-key :car-sim-delivery/entityId)
+    (:required [:car-sim-delivery/entityId :car-sim-delivery/artifactName :car-sim-delivery/byteSize :car-sim-delivery/sha256Digest :car-sim-delivery/isValidated :car-sim-delivery/builtAt])
+    (:invariant "Every WasmArtifact must be linked to exactly one BuildPipeline via pipelineProducesArtifact, and that pipeline's status must be 'succeeded'.")
+    (:meaning "Guarantees that every artifact deployed to a surface can be traced back to a specific build pipeline run."))
+
+  (class :car-sim-delivery/BuildPipeline
+    (:extends [:kotoba/Resource])
+    (:implements [:car-sim-delivery/DomainGovernedArtifact])
+    (:primary-key :car-sim-delivery/entityId)
+    (:required [:car-sim-delivery/entityId :car-sim-delivery/pipelineName :car-sim-delivery/triggerBranch :car-sim-delivery/status :car-sim-delivery/startedAt :car-sim-delivery/completedAt])
+    (:invariant "For any SimulatorRelease linked to a DeliverySurface, the controllerDid field must resolve to a hostname present in the surface's hostDomain")
+    (:meaning "Ensures that the controller DID declared in a SimulatorRelease matches the host domain of the DeliverySurface it is deployed to."))
+
+  (class :car-sim-delivery/SimulatorRelease
+    (:extends [:kotoba/Resource])
+    (:implements [:car-sim-delivery/DomainGovernedArtifact])
+    (:primary-key :car-sim-delivery/entityId)
+    (:required [:car-sim-delivery/entityId :car-sim-delivery/releaseTag :car-sim-delivery/sourceRepo :car-sim-delivery/controllerDid :car-sim-delivery/isPublished])
+    (:invariant "At most one OperatorRunbook with isCurrent=true may cover a given DeliverySurface; if a new runbook is created, the previous one must be mar")
+    (:meaning "Prevents stale operational documentation from being treated as authoritative."))
+
+  (class :car-sim-delivery/OperationalCheck
+    (:extends [:kotoba/Resource])
+    (:implements [:car-sim-delivery/DomainGovernedArtifact])
+    (:primary-key :car-sim-delivery/entityId)
+    (:required [:car-sim-delivery/entityId :car-sim-delivery/checkName :car-sim-delivery/result :car-sim-delivery/detailMessage :car-sim-delivery/ranAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A runtime health or compatibility check performed against the delivery surface."))
+
+  (class :car-sim-delivery/OperatorRunbook
+    (:extends [:kotoba/Resource])
+    (:implements [:car-sim-delivery/DomainGovernedArtifact])
+    (:primary-key :car-sim-delivery/entityId)
+    (:required [:car-sim-delivery/entityId :car-sim-delivery/docPath :car-sim-delivery/title :car-sim-delivery/isCurrent :car-sim-delivery/lastUpdated])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "Documentation artifact describing how to operate, diagnose, or deploy the car-sim delivery surface."))
+
+  (relation :car-sim-delivery/surfaceHostsArtifact
+    (:from :car-sim-delivery/DeliverySurface)
+    (:to :car-sim-delivery/WasmArtifact)
+    (:foreign-key :car-sim-delivery/entityId))
+
+  (relation :car-sim-delivery/pipelineProducesArtifact
+    (:from :car-sim-delivery/BuildPipeline)
+    (:to :car-sim-delivery/WasmArtifact)
+    (:foreign-key :car-sim-delivery/entityId))
+
+  (relation :car-sim-delivery/releaseContainsArtifact
+    (:from :car-sim-delivery/SimulatorRelease)
+    (:to :car-sim-delivery/WasmArtifact)
+    (:foreign-key :car-sim-delivery/entityId))
+
+  (relation :car-sim-delivery/surfaceSubjectToCheck
+    (:from :car-sim-delivery/DeliverySurface)
+    (:to :car-sim-delivery/OperationalCheck)
+    (:foreign-key :car-sim-delivery/entityId))
+
+  (relation :car-sim-delivery/runbookCoversSurface
+    (:from :car-sim-delivery/OperatorRunbook)
+    (:to :car-sim-delivery/DeliverySurface)
+    (:foreign-key :car-sim-delivery/entityId))
+
+  (action :car-sim-delivery/validate-wasm-artifact
+    (:target :car-sim-delivery/WasmArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs WebAssembly.validate against the artifact binary and updates the isValidated property."))
+
+  (action :car-sim-delivery/trigger-build-pipeline
+    (:target :car-sim-delivery/BuildPipeline)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates a new build pipeline run for the specified branch and sets status to running."))
+
+  (action :car-sim-delivery/publish-simulator-release
+    (:target :car-sim-delivery/SimulatorRelease)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a simulator release as published and registers it in the artifact catalog."))
+
+  (action :car-sim-delivery/run-operational-check
+    (:target :car-sim-delivery/OperationalCheck)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Executes a named health check against the delivery surface and records the result."))
+
+  (action :car-sim-delivery/promote-delivery-surface
+    (:target :car-sim-delivery/DeliverySurface)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a delivery surface as live and updates the lastDeployedAt timestamp."))
+
+)
