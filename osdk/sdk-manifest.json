@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-car-sim-delivery-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiCarSimDelivery",
+  "ontologySha256": "d80b256871ac11dff147caa6a55cc0a5fb89b9061869fa51d50eeced41142533",
+  "ontologyMetadataSha256": "bae83501b7a95d9537c41765e2fdb31031cb2220f414f677b69ddf16607b81b7",
+  "sdkTreeSha256": "ca95dabb50949734e7164468a71e46db601b9160d412871c804f48662319ca1e",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "e6b4072b64b32e281d866598dabbda4a275acc76372c2eb8735e3d3b95ab2bce"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "582d1c6664acc7de48cceab0bd5a84a4b86c329873247fb070708ecc70a812b4"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "ce8450a7f511c8cdac7b4802ab1f444080825ae9c82df02ca1406ffdc7c6c3c1"
+    },
+    {
+      "path": "sdk/ontology/actions/promoteDeliverySurface.ts",
+      "sha256": "7978e8c0ad57890e1e61fa5c11eb66de86c573c73bdea5c640e4236316d6b01d"
+    },
+    {
+      "path": "sdk/ontology/actions/publishSimulatorRelease.ts",
+      "sha256": "1db1cce68a4000d83be8e1ee6db60d4a1b4379c5cd9cf5a6dbe8e0a7c3ec116d"
+    },
+    {
+      "path": "sdk/ontology/actions/runOperationalCheck.ts",
+      "sha256": "e450ea742f2ad5c3f96de4f2238043cd7d5efe7c2d5486715f558fe34f32d1d7"
+    },
+    {
+      "path": "sdk/ontology/actions/triggerBuildPipeline.ts",
+      "sha256": "151e007a4034eee5580678e5d87773f5af851140169f53b92d31f2641efc4c62"
+    },
+    {
+      "path": "sdk/ontology/actions/validateWasmArtifact.ts",
+      "sha256": "51cf6fdef58e0803443bf6b3fff2b11831691b7844e92242fc33ba3064caf9c3"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "0f6dc6ef3012ea6626502d3983a03bcfa1bd7850f363f727b72614fea817b664"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "a39c549ef6b53ae9f18ea69b2c88db95fe6705078a8431f8ab054d98ae929b29"
+    },
+    {
+      "path": "sdk/ontology/objects/BuildPipeline.ts",
+      "sha256": "cde62398e638ada71f41a6b1b9a0b5c6d885789aa6c2222bd281dae98b4fedf7"
+    },
+    {
+      "path": "sdk/ontology/objects/DeliverySurface.ts",
+      "sha256": "7b8a431095da452f314628a18317046338c8eb160d637a5a37fb3e8dbe2420e6"
+    },
+    {
+      "path": "sdk/ontology/objects/OperationalCheck.ts",
+      "sha256": "1b5393d0567479bafd0fe1b8c18a2a8e20d451ce10be14289aeca8060b18b21c"
+    },
+    {
+      "path": "sdk/ontology/objects/OperatorRunbook.ts",
+      "sha256": "2052d45496db9cbe699a8b9dde8c08b4b612c6f61304ef700e5c064b81306937"
+    },
+    {
+      "path": "sdk/ontology/objects/SimulatorRelease.ts",
+      "sha256": "b4a3f3a1def330ed72bad951d48cd143e64cbf5165a8617e849b215ab446fc49"
+    },
+    {
+      "path": "sdk/ontology/objects/WasmArtifact.ts",
+      "sha256": "45341781f32dd6b0dc6040657cf39d0a5732a9af65bfc80e5f9cb81caaccd6b0"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
