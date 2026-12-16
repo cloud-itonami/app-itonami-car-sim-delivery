@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { WasmArtifact } from './WasmArtifact.js';
+import type { DeliverySurface } from './DeliverySurface.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,6 +18,7 @@ import type {
 
 export namespace SimulatorRelease {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'controllerDid'
     | 'createdAt'
     | 'egressPermitted'
@@ -24,16 +26,26 @@ export namespace SimulatorRelease {
     | 'executionMode'
     | 'governanceStatus'
     | 'isPublished'
-    | 'releaseTag'
-    | 'sourceRepo'
+    | 'ontologyVerificationState'
+    | 'releaseNotes'
+    | 'releaseTimestamp'
+    | 'releaseVersion'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly releaseArtifacts: WasmArtifact.ObjectSet;
+    readonly bundledArtifacts: WasmArtifact.ObjectSet;
+    readonly deployedReleases: DeliverySurface.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +91,33 @@ export namespace SimulatorRelease {
     /**
      *   property status: active
      *
-     *   display name: 'ReleaseTag'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly releaseTag: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceRepo'
+     *   display name: 'ReleaseNotes'
      */
-    readonly sourceRepo: $PropType['string'] | undefined;
+    readonly releaseNotes: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ReleaseTimestamp'
+     */
+    readonly releaseTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ReleaseVersion'
+     */
+    readonly releaseVersion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +160,7 @@ export interface SimulatorRelease extends $ObjectTypeDefinition {
     strictProps: SimulatorRelease.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SimulatorRelease';
-    description: 'A versioned release of the soft-body car simulator produced by the upstream repository.';
+    description: 'A versioned release of the car simulator delivery surface, bundling validated WASM artifacts and frontend assets.';
     displayName: 'Simulator Release';
     icon: {
       type: 'blueprint';
@@ -139,18 +169,25 @@ export interface SimulatorRelease extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      releaseArtifacts: $ObjectMetadata.Link<WasmArtifact, true>;
+      bundledArtifacts: $ObjectMetadata.Link<WasmArtifact, true>;
+      deployedReleases: $ObjectMetadata.Link<DeliverySurface, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +233,33 @@ export interface SimulatorRelease extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ReleaseTag'
+       *   display name: 'OntologyVerificationState'
        */
-      releaseTag: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceRepo'
+       *   display name: 'ReleaseNotes'
        */
-      sourceRepo: $PropertyDef<'string', 'nullable', 'single'>;
+      releaseNotes: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ReleaseTimestamp'
+       */
+      releaseTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ReleaseVersion'
+       */
+      releaseVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

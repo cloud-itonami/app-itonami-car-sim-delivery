@@ -6,111 +6,137 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-car-sim-delivery")
   (:iri-base "https://itonami.cloud/ns/car-sim-delivery#")
-
-  (class :car-sim-delivery/DeliverySurface
-    (:extends [:kotoba/Resource])
-    (:implements [:car-sim-delivery/DomainGovernedArtifact])
-    (:primary-key :car-sim-delivery/entityId)
-    (:required [:car-sim-delivery/entityId :car-sim-delivery/surfaceName :car-sim-delivery/hostDomain :car-sim-delivery/isLive :car-sim-delivery/lastDeployedAt])
-    (:invariant "A WasmArtifact linked via surfaceHostsArtifact must have a non-empty sha256Digest and its isValidated boolean must match the most recent Ope")
-    (:meaning "Ensures that every WASM artifact linked to a delivery surface has a verified SHA-256 digest and that isValidated reflects the actual WebAsse"))
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :car-sim-delivery/WasmArtifact
     (:extends [:kotoba/Resource])
-    (:implements [:car-sim-delivery/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :car-sim-delivery/entityId)
-    (:required [:car-sim-delivery/entityId :car-sim-delivery/artifactName :car-sim-delivery/byteSize :car-sim-delivery/sha256Digest :car-sim-delivery/isValidated :car-sim-delivery/builtAt])
-    (:invariant "Every WasmArtifact must be linked to exactly one BuildPipeline via pipelineProducesArtifact, and that pipeline's status must be 'succeeded'.")
-    (:meaning "Guarantees that every artifact deployed to a surface can be traced back to a specific build pipeline run."))
+    (:required [:car-sim-delivery/entityId :car-sim-delivery/artifactDigest :car-sim-delivery/validationPassed :car-sim-delivery/buildTimestamp :car-sim-delivery/sourceCommitHash :car-sim-delivery/artifactSizeBytes])
+    (:invariant "An artifact may only be bundled into a release if its validationPassed property is true and its validationDigest matches the release's expec")
+    (:meaning "Governs whether a WASM artifact is admitted into a simulator release based on validation digest and execution mode."))
 
   (class :car-sim-delivery/BuildPipeline
     (:extends [:kotoba/Resource])
-    (:implements [:car-sim-delivery/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :car-sim-delivery/entityId)
-    (:required [:car-sim-delivery/entityId :car-sim-delivery/pipelineName :car-sim-delivery/triggerBranch :car-sim-delivery/status :car-sim-delivery/startedAt :car-sim-delivery/completedAt])
-    (:invariant "For any SimulatorRelease linked to a DeliverySurface, the controllerDid field must resolve to a hostname present in the surface's hostDomain")
-    (:meaning "Ensures that the controller DID declared in a SimulatorRelease matches the host domain of the DeliverySurface it is deployed to."))
+    (:required [:car-sim-delivery/entityId :car-sim-delivery/pipelineName :car-sim-delivery/lastRunTimestamp :car-sim-delivery/pipelineStatus :car-sim-delivery/triggeredBy])
+    (:invariant "egressPermitted must be false unless an explicit ADR exception has been recorded with a valid timestamp.")
+    (:meaning "Encodes the green-cross ADR-2608130100 egress policy for build pipelines and delivery surfaces."))
 
   (class :car-sim-delivery/SimulatorRelease
     (:extends [:kotoba/Resource])
-    (:implements [:car-sim-delivery/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :car-sim-delivery/entityId)
-    (:required [:car-sim-delivery/entityId :car-sim-delivery/releaseTag :car-sim-delivery/sourceRepo :car-sim-delivery/controllerDid :car-sim-delivery/isPublished])
-    (:invariant "At most one OperatorRunbook with isCurrent=true may cover a given DeliverySurface; if a new runbook is created, the previous one must be mar")
-    (:meaning "Prevents stale operational documentation from being treated as authoritative."))
+    (:required [:car-sim-delivery/entityId :car-sim-delivery/releaseVersion :car-sim-delivery/releaseTimestamp :car-sim-delivery/isPublished :car-sim-delivery/releaseNotes :car-sim-delivery/controllerDid])
+    (:invariant "isPublished may only be set to true when every OperationalCheck linked to the release has checkResult equal to 'pass'.")
+    (:meaning "Enforces that a simulator release cannot be published unless all associated operational checks have passed."))
 
   (class :car-sim-delivery/OperationalCheck
     (:extends [:kotoba/Resource])
-    (:implements [:car-sim-delivery/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :car-sim-delivery/entityId)
-    (:required [:car-sim-delivery/entityId :car-sim-delivery/checkName :car-sim-delivery/result :car-sim-delivery/detailMessage :car-sim-delivery/ranAt])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A runtime health or compatibility check performed against the delivery surface."))
+    (:required [:car-sim-delivery/entityId :car-sim-delivery/checkName :car-sim-delivery/checkResult :car-sim-delivery/checkTimestamp])
+    (:invariant "If requiresApproval is true, the promoting action must originate from an operator identity with elevated privileges.")
+    (:meaning "Delineates which runbook actions require elevated approval before execution against the delivery surface."))
+
+  (class :car-sim-delivery/DeliverySurface
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :car-sim-delivery/entityId)
+    (:required [:car-sim-delivery/entityId :car-sim-delivery/surfaceUrl :car-sim-delivery/isLive :car-sim-delivery/lastDeployTimestamp :car-sim-delivery/wranglerAccount :car-sim-delivery/frontendFramework])
+    (:invariant "triggeredBy must resolve to a known entity identifier or a registered CI webhook; null or empty values are rejected.")
+    (:meaning "Tracks the origin of each build pipeline invocation to ensure auditability and prevent unauthorized triggers."))
 
   (class :car-sim-delivery/OperatorRunbook
     (:extends [:kotoba/Resource])
-    (:implements [:car-sim-delivery/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :car-sim-delivery/entityId)
-    (:required [:car-sim-delivery/entityId :car-sim-delivery/docPath :car-sim-delivery/title :car-sim-delivery/isCurrent :car-sim-delivery/lastUpdated])
+    (:required [:car-sim-delivery/entityId :car-sim-delivery/runbookTitle :car-sim-delivery/runbookContent :car-sim-delivery/lastUpdatedTimestamp :car-sim-delivery/requiresApproval :car-sim-delivery/rollbackProcedure])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "Documentation artifact describing how to operate, diagnose, or deploy the car-sim delivery surface."))
+    (:meaning "A documented procedure for operators to diagnose, deploy, or roll back the car simulator delivery surface."))
 
-  (relation :car-sim-delivery/surfaceHostsArtifact
-    (:from :car-sim-delivery/DeliverySurface)
-    (:to :car-sim-delivery/WasmArtifact)
-    (:foreign-key :car-sim-delivery/entityId))
-
-  (relation :car-sim-delivery/pipelineProducesArtifact
+  (relation :car-sim-delivery/producesArtifact
     (:from :car-sim-delivery/BuildPipeline)
     (:to :car-sim-delivery/WasmArtifact)
     (:foreign-key :car-sim-delivery/entityId))
 
-  (relation :car-sim-delivery/releaseContainsArtifact
+  (relation :car-sim-delivery/bundlesRelease
     (:from :car-sim-delivery/SimulatorRelease)
     (:to :car-sim-delivery/WasmArtifact)
     (:foreign-key :car-sim-delivery/entityId))
 
-  (relation :car-sim-delivery/surfaceSubjectToCheck
-    (:from :car-sim-delivery/DeliverySurface)
-    (:to :car-sim-delivery/OperationalCheck)
+  (relation :car-sim-delivery/deploysToSurface
+    (:from :car-sim-delivery/SimulatorRelease)
+    (:to :car-sim-delivery/DeliverySurface)
     (:foreign-key :car-sim-delivery/entityId))
 
-  (relation :car-sim-delivery/runbookCoversSurface
+  (relation :car-sim-delivery/validatesArtifact
+    (:from :car-sim-delivery/OperationalCheck)
+    (:to :car-sim-delivery/WasmArtifact)
+    (:foreign-key :car-sim-delivery/entityId))
+
+  (relation :car-sim-delivery/guidesSurface
     (:from :car-sim-delivery/OperatorRunbook)
     (:to :car-sim-delivery/DeliverySurface)
     (:foreign-key :car-sim-delivery/entityId))
 
-  (action :car-sim-delivery/validate-wasm-artifact
-    (:target :car-sim-delivery/WasmArtifact)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Runs WebAssembly.validate against the artifact binary and updates the isValidated property."))
+  (cross-relation :car-sim-delivery/carSimDeliveryToRepositoryAnchor
+    (:from :car-sim-delivery/WasmArtifact)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :car-sim-delivery/repositoryAnchorId))
+
+  (cross-relation :car-sim-delivery/carSimDeliveryToCanonicalParent
+    (:from :car-sim-delivery/WasmArtifact)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :car-sim-delivery/canonicalTargetId))
 
   (action :car-sim-delivery/trigger-build-pipeline
     (:target :car-sim-delivery/BuildPipeline)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Initiates a new build pipeline run for the specified branch and sets status to running."))
+    (:meaning "Initiates a new build pipeline run to compile ClojureScript and WASM sources from the current repository state."))
+
+  (action :car-sim-delivery/validate-wasm-artifact
+    (:target :car-sim-delivery/WasmArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs WebAssembly.validate against the artifact binary and records the pass/fail result along with a validation digest."))
 
   (action :car-sim-delivery/publish-simulator-release
     (:target :car-sim-delivery/SimulatorRelease)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a simulator release as published and registers it in the artifact catalog."))
+    (:meaning "Promotes a simulator release to published status, making it available for deployment to the delivery surface."))
 
   (action :car-sim-delivery/run-operational-check
     (:target :car-sim-delivery/OperationalCheck)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Executes a named health check against the delivery surface and records the result."))
+    (:meaning "Executes a named operational check (e.g., DNS resolution, WASM validation, audio asset load) against the current delivery surface state."))
 
   (action :car-sim-delivery/promote-delivery-surface
     (:target :car-sim-delivery/DeliverySurface)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a delivery surface as live and updates the lastDeployedAt timestamp."))
+    (:meaning "Sets the delivery surface to live status, routing traffic to the latest published simulator release."))
+
+  (action :car-sim-delivery/update-operator-runbook
+    (:target :car-sim-delivery/OperatorRunbook)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Applies content changes to an operator runbook and increments the last-updated timestamp."))
 
 )

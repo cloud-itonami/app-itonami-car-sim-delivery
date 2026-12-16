@@ -1,9 +1,11 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DeliverySurface } from './DeliverySurface.js';
 import type { BuildPipeline } from './BuildPipeline.js';
 import type { SimulatorRelease } from './SimulatorRelease.js';
+import type { OperationalCheck } from './OperationalCheck.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,44 +21,55 @@ import type {
 
 export namespace WasmArtifact {
   export type PropertyKeys =
-    | 'artifactName'
-    | 'builtAt'
-    | 'byteSize'
+    | 'artifactDigest'
+    | 'artifactSizeBytes'
+    | 'buildTimestamp'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isValidated'
-    | 'sha256Digest'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceCommitHash'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'validationPassed';
 
   export interface Links {
-    readonly containingRelease: $SingleLinkAccessor<SimulatorRelease>;
-    readonly hostingSurface: $SingleLinkAccessor<DeliverySurface>;
+    readonly bundlingRelease: $SingleLinkAccessor<SimulatorRelease>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly producingPipeline: $SingleLinkAccessor<BuildPipeline>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly validatingCheck: $SingleLinkAccessor<OperationalCheck>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ArtifactName'
+     *   display name: 'ArtifactDigest'
      */
-    readonly artifactName: $PropType['string'] | undefined;
+    readonly artifactDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BuiltAt'
+     *   display name: 'ArtifactSizeBytes'
      */
-    readonly builtAt: $PropType['timestamp'] | undefined;
+    readonly artifactSizeBytes: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ByteSize'
+     *   display name: 'BuildTimestamp'
      */
-    readonly byteSize: $PropType['integer'] | undefined;
+    readonly buildTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -90,15 +103,21 @@ export namespace WasmArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'IsValidated'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isValidated: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Sha256Digest'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sha256Digest: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceCommitHash'
+     */
+    readonly sourceCommitHash: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -111,6 +130,12 @@ export namespace WasmArtifact {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValidationPassed'
+     */
+    readonly validationPassed: $PropType['boolean'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -141,7 +166,7 @@ export interface WasmArtifact extends $ObjectTypeDefinition {
     strictProps: WasmArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'WasmArtifact';
-    description: 'A compiled WebAssembly binary artifact produced by the upstream simulator build pipeline.';
+    description: 'A compiled WebAssembly binary artifact produced by the build pipeline and validated for browser acceptance.';
     displayName: 'WASM Artifact';
     icon: {
       type: 'blueprint';
@@ -150,15 +175,17 @@ export interface WasmArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      containingRelease: $ObjectMetadata.Link<SimulatorRelease, false>;
-      hostingSurface: $ObjectMetadata.Link<DeliverySurface, false>;
+      bundlingRelease: $ObjectMetadata.Link<SimulatorRelease, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       producingPipeline: $ObjectMetadata.Link<BuildPipeline, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      validatingCheck: $ObjectMetadata.Link<OperationalCheck, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -167,21 +194,27 @@ export interface WasmArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ArtifactName'
+       *   display name: 'ArtifactDigest'
        */
-      artifactName: $PropertyDef<'string', 'nullable', 'single'>;
+      artifactDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BuiltAt'
+       *   display name: 'ArtifactSizeBytes'
        */
-      builtAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      artifactSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ByteSize'
+       *   display name: 'BuildTimestamp'
        */
-      byteSize: $PropertyDef<'integer', 'nullable', 'single'>;
+      buildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,15 +248,21 @@ export interface WasmArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsValidated'
+       *   display name: 'OntologyVerificationState'
        */
-      isValidated: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Sha256Digest'
+       *   display name: 'RepositoryAnchorId'
        */
-      sha256Digest: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceCommitHash'
+       */
+      sourceCommitHash: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,6 +275,12 @@ export interface WasmArtifact extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValidationPassed'
+       */
+      validationPassed: $PropertyDef<'boolean', 'nullable', 'single'>;
     };
     rid: 'ri.WasmArtifact';
     status: 'ACTIVE';

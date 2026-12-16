@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DeliverySurface } from './DeliverySurface.js';
+import type { WasmArtifact } from './WasmArtifact.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +17,31 @@ import type {
 
 export namespace OperationalCheck {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'checkName'
+    | 'checkResult'
+    | 'checkTimestamp'
     | 'createdAt'
-    | 'detailMessage'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'ranAt'
-    | 'result'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly subjectSurface: $SingleLinkAccessor<DeliverySurface>;
+    readonly validatedArtifacts: WasmArtifact.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -43,15 +51,21 @@ export namespace OperationalCheck {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CheckResult'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly checkResult: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DetailMessage'
+     *   display name: 'CheckTimestamp'
      */
-    readonly detailMessage: $PropType['string'] | undefined;
+    readonly checkTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedAt'
+     */
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +93,15 @@ export namespace OperationalCheck {
     /**
      *   property status: active
      *
-     *   display name: 'RanAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly ranAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Result'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly result: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +144,7 @@ export interface OperationalCheck extends $ObjectTypeDefinition {
     strictProps: OperationalCheck.StrictProps;
     requiredProps: 'entityId';
     apiName: 'OperationalCheck';
-    description: 'A runtime health or compatibility check performed against the delivery surface.';
+    description: 'An automated or manual verification step that validates the health and correctness of the delivery surface.';
     displayName: 'Operational Check';
     icon: {
       type: 'blueprint';
@@ -139,18 +153,24 @@ export interface OperationalCheck extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      subjectSurface: $ObjectMetadata.Link<DeliverySurface, false>;
+      validatedArtifacts: $ObjectMetadata.Link<WasmArtifact, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -160,15 +180,21 @@ export interface OperationalCheck extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CheckResult'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      checkResult: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DetailMessage'
+       *   display name: 'CheckTimestamp'
        */
-      detailMessage: $PropertyDef<'string', 'nullable', 'single'>;
+      checkTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreatedAt'
+       */
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +222,15 @@ export interface OperationalCheck extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RanAt'
+       *   display name: 'OntologyVerificationState'
        */
-      ranAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Result'
+       *   display name: 'RepositoryAnchorId'
        */
-      result: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
