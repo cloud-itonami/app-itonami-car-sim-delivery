@@ -17,35 +17,39 @@ import type {
 
 export namespace OperatorRunbook {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'docPath'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isCurrent'
-    | 'lastUpdated'
-    | 'title'
+    | 'lastUpdatedTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'requiresApproval'
+    | 'rollbackProcedure'
+    | 'runbookContent'
+    | 'runbookTitle'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly coveredSurfaces: DeliverySurface.ObjectSet;
+    readonly guidedSurfaces: DeliverySurface.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DocPath'
+     *   display name: 'CreatedAt'
      */
-    readonly docPath: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -73,21 +77,45 @@ export namespace OperatorRunbook {
     /**
      *   property status: active
      *
-     *   display name: 'IsCurrent'
+     *   display name: 'LastUpdatedTimestamp'
      */
-    readonly isCurrent: $PropType['boolean'] | undefined;
+    readonly lastUpdatedTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastUpdated'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastUpdated: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Title'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly title: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RequiresApproval'
+     */
+    readonly requiresApproval: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RollbackProcedure'
+     */
+    readonly rollbackProcedure: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RunbookContent'
+     */
+    readonly runbookContent: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RunbookTitle'
+     */
+    readonly runbookTitle: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface OperatorRunbook extends $ObjectTypeDefinition {
     strictProps: OperatorRunbook.StrictProps;
     requiredProps: 'entityId';
     apiName: 'OperatorRunbook';
-    description: 'Documentation artifact describing how to operate, diagnose, or deploy the car-sim delivery surface.';
+    description: 'A documented procedure for operators to diagnose, deploy, or roll back the car simulator delivery surface.';
     displayName: 'Operator Runbook';
     icon: {
       type: 'blueprint';
@@ -139,13 +167,13 @@ export interface OperatorRunbook extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      coveredSurfaces: $ObjectMetadata.Link<DeliverySurface, true>;
+      guidedSurfaces: $ObjectMetadata.Link<DeliverySurface, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,15 +182,15 @@ export interface OperatorRunbook extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DocPath'
+       *   display name: 'CreatedAt'
        */
-      docPath: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,21 +218,45 @@ export interface OperatorRunbook extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsCurrent'
+       *   display name: 'LastUpdatedTimestamp'
        */
-      isCurrent: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastUpdatedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastUpdated'
+       *   display name: 'OntologyVerificationState'
        */
-      lastUpdated: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Title'
+       *   display name: 'RepositoryAnchorId'
        */
-      title: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RequiresApproval'
+       */
+      requiresApproval: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RollbackProcedure'
+       */
+      rollbackProcedure: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RunbookContent'
+       */
+      runbookContent: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RunbookTitle'
+       */
+      runbookTitle: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

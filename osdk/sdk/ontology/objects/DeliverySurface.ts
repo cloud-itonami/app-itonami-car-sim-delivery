@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { WasmArtifact } from './WasmArtifact.js';
-import type { OperationalCheck } from './OperationalCheck.js';
+import type { SimulatorRelease } from './SimulatorRelease.js';
 import type { OperatorRunbook } from './OperatorRunbook.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -19,25 +18,34 @@ import type {
 
 export namespace DeliverySurface {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'frontendFramework'
     | 'governanceStatus'
-    | 'hostDomain'
     | 'isLive'
-    | 'lastDeployedAt'
-    | 'surfaceName'
+    | 'lastDeployTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'surfaceUrl'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'wranglerAccount';
 
   export interface Links {
-    readonly documentingRunbook: $SingleLinkAccessor<OperatorRunbook>;
-    readonly hostedArtifacts: WasmArtifact.ObjectSet;
-    readonly subjectChecks: OperationalCheck.ObjectSet;
+    readonly deployingSurface: $SingleLinkAccessor<SimulatorRelease>;
+    readonly guidingRunbook: $SingleLinkAccessor<OperatorRunbook>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -65,15 +73,15 @@ export namespace DeliverySurface {
     /**
      *   property status: active
      *
-     *   display name: 'GovernanceStatus'
+     *   display name: 'FrontendFramework'
      */
-    readonly governanceStatus: $PropType['string'] | undefined;
+    readonly frontendFramework: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'HostDomain'
+     *   display name: 'GovernanceStatus'
      */
-    readonly hostDomain: $PropType['string'] | undefined;
+    readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -83,15 +91,27 @@ export namespace DeliverySurface {
     /**
      *   property status: active
      *
-     *   display name: 'LastDeployedAt'
+     *   display name: 'LastDeployTimestamp'
      */
-    readonly lastDeployedAt: $PropType['timestamp'] | undefined;
+    readonly lastDeployTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SurfaceName'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly surfaceName: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SurfaceUrl'
+     */
+    readonly surfaceUrl: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -104,6 +124,12 @@ export namespace DeliverySurface {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WranglerAccount'
+     */
+    readonly wranglerAccount: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -134,7 +160,7 @@ export interface DeliverySurface extends $ObjectTypeDefinition {
     strictProps: DeliverySurface.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DeliverySurface';
-    description: 'The appview surface that serves the car-sim demo to browsers, including static assets and WASM glue.';
+    description: 'The public-facing appview that serves the car simulator demo to end users via Cloudflare Workers.';
     displayName: 'Delivery Surface';
     icon: {
       type: 'blueprint';
@@ -143,20 +169,25 @@ export interface DeliverySurface extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      documentingRunbook: $ObjectMetadata.Link<OperatorRunbook, false>;
-      hostedArtifacts: $ObjectMetadata.Link<WasmArtifact, true>;
-      subjectChecks: $ObjectMetadata.Link<OperationalCheck, true>;
+      deployingSurface: $ObjectMetadata.Link<SimulatorRelease, false>;
+      guidingRunbook: $ObjectMetadata.Link<OperatorRunbook, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,15 +215,15 @@ export interface DeliverySurface extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GovernanceStatus'
+       *   display name: 'FrontendFramework'
        */
-      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      frontendFramework: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'HostDomain'
+       *   display name: 'GovernanceStatus'
        */
-      hostDomain: $PropertyDef<'string', 'nullable', 'single'>;
+      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,15 +233,27 @@ export interface DeliverySurface extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastDeployedAt'
+       *   display name: 'LastDeployTimestamp'
        */
-      lastDeployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastDeployTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SurfaceName'
+       *   display name: 'OntologyVerificationState'
        */
-      surfaceName: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SurfaceUrl'
+       */
+      surfaceUrl: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -223,6 +266,12 @@ export interface DeliverySurface extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WranglerAccount'
+       */
+      wranglerAccount: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.DeliverySurface';
     status: 'ACTIVE';

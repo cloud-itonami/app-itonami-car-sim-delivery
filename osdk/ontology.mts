@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,97 +34,118 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-car-sim-delivery under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
-
-export const objDeliverySurface = defineObject({
-  apiName: "DeliverySurface",
-  displayName: "Delivery Surface",
-  pluralDisplayName: "Delivery Surfaces",
-  description: "The appview surface that serves the car-sim demo to browsers, including static assets and WASM glue.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    surfaceName: str(),
-    hostDomain: str(),
-    isLive: bool(),
-    lastDeployedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
 
 export const objWasmArtifact = defineObject({
   apiName: "WasmArtifact",
   displayName: "WASM Artifact",
   pluralDisplayName: "WASM Artifacts",
-  description: "A compiled WebAssembly binary artifact produced by the upstream simulator build pipeline.",
+  description: "A compiled WebAssembly binary artifact produced by the build pipeline and validated for browser acceptance.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    artifactName: str(),
-    byteSize: int(),
-    sha256Digest: str(),
-    isValidated: bool(),
-    builtAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    artifactDigest: str(),
+    validationPassed: bool(),
+    buildTimestamp: ts(),
+    sourceCommitHash: str(),
+    artifactSizeBytes: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -131,21 +155,23 @@ export const objBuildPipeline = defineObject({
   apiName: "BuildPipeline",
   displayName: "Build Pipeline",
   pluralDisplayName: "Build Pipelines",
-  description: "The CI/CD pipeline that compiles the ClojureScript or WASM sources into deployable artifacts.",
+  description: "A CI/CD pipeline that compiles ClojureScript and WASM sources and produces deployable artifacts.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     pipelineName: str(),
-    triggerBranch: str(),
-    status: str(),
-    startedAt: ts(),
-    completedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    lastRunTimestamp: ts(),
+    pipelineStatus: str(),
+    triggeredBy: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -155,20 +181,24 @@ export const objSimulatorRelease = defineObject({
   apiName: "SimulatorRelease",
   displayName: "Simulator Release",
   pluralDisplayName: "Simulator Releases",
-  description: "A versioned release of the soft-body car simulator produced by the upstream repository.",
+  description: "A versioned release of the car simulator delivery surface, bundling validated WASM artifacts and frontend assets.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    releaseTag: str(),
-    sourceRepo: str(),
-    controllerDid: str(),
+    releaseVersion: str(),
+    releaseTimestamp: ts(),
     isPublished: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    releaseNotes: str(),
+    controllerDid: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -178,20 +208,49 @@ export const objOperationalCheck = defineObject({
   apiName: "OperationalCheck",
   displayName: "Operational Check",
   pluralDisplayName: "Operational Checks",
-  description: "A runtime health or compatibility check performed against the delivery surface.",
+  description: "An automated or manual verification step that validates the health and correctness of the delivery surface.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     checkName: str(),
-    result: str(),
-    detailMessage: str(),
-    ranAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    checkResult: str(),
+    checkTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objDeliverySurface = defineObject({
+  apiName: "DeliverySurface",
+  displayName: "Delivery Surface",
+  pluralDisplayName: "Delivery Surfaces",
+  description: "The public-facing appview that serves the car simulator demo to end users via Cloudflare Workers.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    surfaceUrl: str(),
+    isLive: bool(),
+    lastDeployTimestamp: ts(),
+    wranglerAccount: str(),
+    frontendFramework: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -201,50 +260,31 @@ export const objOperatorRunbook = defineObject({
   apiName: "OperatorRunbook",
   displayName: "Operator Runbook",
   pluralDisplayName: "Operator Runbooks",
-  description: "Documentation artifact describing how to operate, diagnose, or deploy the car-sim delivery surface.",
+  description: "A documented procedure for operators to diagnose, deploy, or roll back the car simulator delivery surface.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    docPath: str(),
-    title: str(),
-    isCurrent: bool(),
-    lastUpdated: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    runbookTitle: str(),
+    runbookContent: str(),
+    lastUpdatedTimestamp: ts(),
+    requiresApproval: bool(),
+    rollbackProcedure: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkSurfaceHostsArtifact = defineLink({
-  apiName: "surfaceHostsArtifact",
-  one: {
-    object: objDeliverySurface,
-    metadata: {
-      apiName: "hostedArtifacts",
-      displayName: "hostedArtifacts",
-      pluralDisplayName: "hostedArtifacts",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objWasmArtifact,
-    metadata: {
-      apiName: "hostingSurface",
-      displayName: "hostingSurface",
-      pluralDisplayName: "hostingSurface",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkPipelineProducesArtifact = defineLink({
-  apiName: "pipelineProducesArtifact",
+export const linkProducesArtifact = defineLink({
+  apiName: "producesArtifact",
   one: {
     object: objBuildPipeline,
     metadata: {
@@ -266,86 +306,155 @@ export const linkPipelineProducesArtifact = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkReleaseContainsArtifact = defineLink({
-  apiName: "releaseContainsArtifact",
+export const linkBundlesRelease = defineLink({
+  apiName: "bundlesRelease",
   one: {
     object: objSimulatorRelease,
     metadata: {
-      apiName: "releaseArtifacts",
-      displayName: "releaseArtifacts",
-      pluralDisplayName: "releaseArtifacts",
+      apiName: "bundledArtifacts",
+      displayName: "bundledArtifacts",
+      pluralDisplayName: "bundledArtifacts",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objWasmArtifact,
     metadata: {
-      apiName: "containingRelease",
-      displayName: "containingRelease",
-      pluralDisplayName: "containingRelease",
+      apiName: "bundlingRelease",
+      displayName: "bundlingRelease",
+      pluralDisplayName: "bundlingRelease",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSurfaceSubjectToCheck = defineLink({
-  apiName: "surfaceSubjectToCheck",
+export const linkDeploysToSurface = defineLink({
+  apiName: "deploysToSurface",
   one: {
-    object: objDeliverySurface,
+    object: objSimulatorRelease,
     metadata: {
-      apiName: "subjectChecks",
-      displayName: "subjectChecks",
-      pluralDisplayName: "subjectChecks",
+      apiName: "deployedReleases",
+      displayName: "deployedReleases",
+      pluralDisplayName: "deployedReleases",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objOperationalCheck,
+    object: objDeliverySurface,
     metadata: {
-      apiName: "subjectSurface",
-      displayName: "subjectSurface",
-      pluralDisplayName: "subjectSurface",
+      apiName: "deployingSurface",
+      displayName: "deployingSurface",
+      pluralDisplayName: "deployingSurface",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkRunbookCoversSurface = defineLink({
-  apiName: "runbookCoversSurface",
+export const linkValidatesArtifact = defineLink({
+  apiName: "validatesArtifact",
+  one: {
+    object: objOperationalCheck,
+    metadata: {
+      apiName: "validatedArtifacts",
+      displayName: "validatedArtifacts",
+      pluralDisplayName: "validatedArtifacts",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objWasmArtifact,
+    metadata: {
+      apiName: "validatingCheck",
+      displayName: "validatingCheck",
+      pluralDisplayName: "validatingCheck",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkGuidesSurface = defineLink({
+  apiName: "guidesSurface",
   one: {
     object: objOperatorRunbook,
     metadata: {
-      apiName: "coveredSurfaces",
-      displayName: "coveredSurfaces",
-      pluralDisplayName: "coveredSurfaces",
+      apiName: "guidedSurfaces",
+      displayName: "guidedSurfaces",
+      pluralDisplayName: "guidedSurfaces",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objDeliverySurface,
     metadata: {
-      apiName: "documentingRunbook",
-      displayName: "documentingRunbook",
-      pluralDisplayName: "documentingRunbook",
+      apiName: "guidingRunbook",
+      displayName: "guidingRunbook",
+      pluralDisplayName: "guidingRunbook",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionValidateWasmArtifact = defineCreateObjectAction({
-  objectType: objWasmArtifact,
-  apiName: "validate-wasm-artifact",
-  displayName: "Validate WASM Artifact",
-  description: "Runs WebAssembly.validate against the artifact binary and updates the isValidated property.",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "carSimDeliveryToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "carSimDeliveryGovernedRecords",
+      displayName: "carSimDeliveryGovernedRecords",
+      pluralDisplayName: "carSimDeliveryGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objWasmArtifact,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "carSimDeliveryToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "carSimDeliveryDomainItems",
+      displayName: "carSimDeliveryDomainItems",
+      pluralDisplayName: "carSimDeliveryDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objWasmArtifact,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionTriggerBuildPipeline = defineCreateObjectAction({
+  objectType: objBuildPipeline,
+  apiName: "trigger-build-pipeline",
+  displayName: "Trigger Build Pipeline",
+  description: "Initiates a new build pipeline run to compile ClojureScript and WASM sources from the current repository state.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    artifactName: reqStr(),
-    byteSize: reqInt(),
-    sha256Digest: reqStr(),
+    pipelineName: reqStr(),
+    lastRunTimestamp: reqTs(),
+    pipelineStatus: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -354,17 +463,17 @@ export const actionValidateWasmArtifact = defineCreateObjectAction({
   },
 });
 
-export const actionTriggerBuildPipeline = defineCreateObjectAction({
-  objectType: objBuildPipeline,
-  apiName: "trigger-build-pipeline",
-  displayName: "Trigger Build Pipeline",
-  description: "Initiates a new build pipeline run for the specified branch and sets status to running.",
+export const actionValidateWasmArtifact = defineCreateObjectAction({
+  objectType: objWasmArtifact,
+  apiName: "validate-wasm-artifact",
+  displayName: "Validate WASM Artifact",
+  description: "Runs WebAssembly.validate against the artifact binary and records the pass/fail result along with a validation digest.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    pipelineName: reqStr(),
-    triggerBranch: reqStr(),
-    status: reqStr(),
+    artifactDigest: reqStr(),
+    validationPassed: reqBool(),
+    buildTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -377,13 +486,13 @@ export const actionPublishSimulatorRelease = defineCreateObjectAction({
   objectType: objSimulatorRelease,
   apiName: "publish-simulator-release",
   displayName: "Publish Simulator Release",
-  description: "Marks a simulator release as published and registers it in the artifact catalog.",
+  description: "Promotes a simulator release to published status, making it available for deployment to the delivery surface.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    releaseTag: reqStr(),
-    sourceRepo: reqStr(),
-    controllerDid: reqStr(),
+    releaseVersion: reqStr(),
+    releaseTimestamp: reqTs(),
+    isPublished: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -396,13 +505,13 @@ export const actionRunOperationalCheck = defineCreateObjectAction({
   objectType: objOperationalCheck,
   apiName: "run-operational-check",
   displayName: "Run Operational Check",
-  description: "Executes a named health check against the delivery surface and records the result.",
+  description: "Executes a named operational check (e.g., DNS resolution, WASM validation, audio asset load) against the current delivery surface state.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     checkName: reqStr(),
-    result: reqStr(),
-    detailMessage: reqStr(),
+    checkResult: reqStr(),
+    checkTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -415,13 +524,32 @@ export const actionPromoteDeliverySurface = defineCreateObjectAction({
   objectType: objDeliverySurface,
   apiName: "promote-delivery-surface",
   displayName: "Promote Delivery Surface",
-  description: "Marks a delivery surface as live and updates the lastDeployedAt timestamp.",
+  description: "Sets the delivery surface to live status, routing traffic to the latest published simulator release.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    surfaceName: reqStr(),
-    hostDomain: reqStr(),
+    surfaceUrl: reqStr(),
     isLive: reqBool(),
+    lastDeployTimestamp: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionUpdateOperatorRunbook = defineCreateObjectAction({
+  objectType: objOperatorRunbook,
+  apiName: "update-operator-runbook",
+  displayName: "Update Operator Runbook",
+  description: "Applies content changes to an operator runbook and increments the last-updated timestamp.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    runbookTitle: reqStr(),
+    runbookContent: reqStr(),
+    lastUpdatedTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

@@ -11,23 +11,35 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace runOperationalCheck {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     checkName: {
       displayName: 'CheckName';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
+    checkResult: {
+      displayName: 'CheckResult';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    checkTimestamp: {
+      displayName: 'CheckTimestamp';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    detailMessage: {
-      displayName: 'DetailMessage';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -53,16 +65,16 @@ export namespace runOperationalCheck {
       nullable: false;
       type: 'string';
     };
-    ranAt: {
-      displayName: 'RanAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
-    result: {
-      displayName: 'Result';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -80,14 +92,18 @@ export namespace runOperationalCheck {
   };
 
   /**
-   * Executes a named health check against the delivery surface and records the result.
+   * Executes a named operational check (e.g., DNS resolution, WASM validation, audio asset load) against the current delivery surface state.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly checkName: ActionParam.PrimitiveType<'string'>;
 
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly checkResult: ActionParam.PrimitiveType<'string'>;
 
-    readonly detailMessage: ActionParam.PrimitiveType<'string'>;
+    readonly checkTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -97,9 +113,9 @@ export namespace runOperationalCheck {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly ranAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly result: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +125,7 @@ export namespace runOperationalCheck {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Executes a named health check against the delivery surface and records the result.
+     * Executes a named operational check (e.g., DNS resolution, WASM validation, audio asset load) against the current delivery surface state.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: runOperationalCheck.Params,
@@ -124,28 +140,30 @@ export namespace runOperationalCheck {
 }
 
 /**
- * Executes a named health check against the delivery surface and records the result.
+ * Executes a named operational check (e.g., DNS resolution, WASM validation, audio asset load) against the current delivery surface state.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} checkName
+ * @param {ActionParam.PrimitiveType<"string">} checkResult
+ * @param {ActionParam.PrimitiveType<"timestamp">} checkTimestamp
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} detailMessage
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [ranAt]
- * @param {ActionParam.PrimitiveType<"string">} result
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface runOperationalCheck extends ActionDefinition<runOperationalCheck.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'runOperationalCheck';
-    description: 'Executes a named health check against the delivery surface and records the result.';
+    description: 'Executes a named operational check (e.g., DNS resolution, WASM validation, audio asset load) against the current delivery surface state.';
     displayName: 'Run Operational Check';
     modifiedEntities: {
       OperationalCheck: {

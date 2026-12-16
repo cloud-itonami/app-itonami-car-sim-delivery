@@ -17,16 +17,18 @@ import type {
 
 export namespace BuildPipeline {
   export type PropertyKeys =
-    | 'completedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'lastRunTimestamp'
+    | 'ontologyVerificationState'
     | 'pipelineName'
-    | 'startedAt'
-    | 'status'
-    | 'triggerBranch'
+    | 'pipelineStatus'
+    | 'repositoryAnchorId'
+    | 'triggeredBy'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -38,9 +40,9 @@ export namespace BuildPipeline {
     /**
      *   property status: active
      *
-     *   display name: 'CompletedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly completedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +76,39 @@ export namespace BuildPipeline {
     /**
      *   property status: active
      *
+     *   display name: 'LastRunTimestamp'
+     */
+    readonly lastRunTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'PipelineName'
      */
     readonly pipelineName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StartedAt'
+     *   display name: 'PipelineStatus'
      */
-    readonly startedAt: $PropType['timestamp'] | undefined;
+    readonly pipelineStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TriggerBranch'
+     *   display name: 'TriggeredBy'
      */
-    readonly triggerBranch: $PropType['string'] | undefined;
+    readonly triggeredBy: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface BuildPipeline extends $ObjectTypeDefinition {
     strictProps: BuildPipeline.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BuildPipeline';
-    description: 'The CI/CD pipeline that compiles the ClojureScript or WASM sources into deployable artifacts.';
+    description: 'A CI/CD pipeline that compiles ClojureScript and WASM sources and produces deployable artifacts.';
     displayName: 'Build Pipeline';
     icon: {
       type: 'blueprint';
@@ -146,10 +160,10 @@ export interface BuildPipeline extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       producedArtifacts: $ObjectMetadata.Link<WasmArtifact, true>;
@@ -161,9 +175,9 @@ export interface BuildPipeline extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CompletedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +211,39 @@ export interface BuildPipeline extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'LastRunTimestamp'
+       */
+      lastRunTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'PipelineName'
        */
       pipelineName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StartedAt'
+       *   display name: 'PipelineStatus'
        */
-      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      pipelineStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'RepositoryAnchorId'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TriggerBranch'
+       *   display name: 'TriggeredBy'
        */
-      triggerBranch: $PropertyDef<'string', 'nullable', 'single'>;
+      triggeredBy: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

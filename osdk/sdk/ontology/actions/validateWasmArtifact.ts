@@ -11,23 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace validateWasmArtifact {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    artifactName: {
-      displayName: 'ArtifactName';
+    artifactDigest: {
+      displayName: 'ArtifactDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    builtAt: {
-      displayName: 'BuiltAt';
+    artifactSizeBytes: {
+      displayName: 'ArtifactSizeBytes';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'integer';
     };
-    byteSize: {
-      displayName: 'ByteSize';
+    buildTimestamp: {
+      displayName: 'BuildTimestamp';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -59,16 +65,22 @@ export namespace validateWasmArtifact {
       nullable: false;
       type: 'string';
     };
-    isValidated: {
-      displayName: 'IsValidated';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    sha256Digest: {
-      displayName: 'Sha256Digest';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceCommitHash: {
+      displayName: 'SourceCommitHash';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -83,17 +95,25 @@ export namespace validateWasmArtifact {
       nullable: false;
       type: 'string';
     };
+    validationPassed: {
+      displayName: 'ValidationPassed';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
   };
 
   /**
-   * Runs WebAssembly.validate against the artifact binary and updates the isValidated property.
+   * Runs WebAssembly.validate against the artifact binary and records the pass/fail result along with a validation digest.
    */
   export interface Params {
-    readonly artifactName: ActionParam.PrimitiveType<'string'>;
+    readonly artifactDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly builtAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly artifactSizeBytes?: ActionParam.PrimitiveType<'integer'> | null;
 
-    readonly byteSize: ActionParam.PrimitiveType<'integer'>;
+    readonly buildTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,19 +125,23 @@ export namespace validateWasmArtifact {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isValidated?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sha256Digest: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceCommitHash?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly validationPassed: ActionParam.PrimitiveType<'boolean'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Runs WebAssembly.validate against the artifact binary and updates the isValidated property.
+     * Runs WebAssembly.validate against the artifact binary and records the pass/fail result along with a validation digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: validateWasmArtifact.Params,
@@ -132,29 +156,32 @@ export namespace validateWasmArtifact {
 }
 
 /**
- * Runs WebAssembly.validate against the artifact binary and updates the isValidated property.
+ * Runs WebAssembly.validate against the artifact binary and records the pass/fail result along with a validation digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} artifactName
- * @param {ActionParam.PrimitiveType<"timestamp">} [builtAt]
- * @param {ActionParam.PrimitiveType<"integer">} byteSize
+ * @param {ActionParam.PrimitiveType<"string">} artifactDigest
+ * @param {ActionParam.PrimitiveType<"integer">} [artifactSizeBytes]
+ * @param {ActionParam.PrimitiveType<"timestamp">} buildTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isValidated]
- * @param {ActionParam.PrimitiveType<"string">} sha256Digest
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [sourceCommitHash]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"boolean">} validationPassed
  */
 export interface validateWasmArtifact extends ActionDefinition<validateWasmArtifact.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'validateWasmArtifact';
-    description: 'Runs WebAssembly.validate against the artifact binary and updates the isValidated property.';
+    description: 'Runs WebAssembly.validate against the artifact binary and records the pass/fail result along with a validation digest.';
     displayName: 'Validate WASM Artifact';
     modifiedEntities: {
       WasmArtifact: {

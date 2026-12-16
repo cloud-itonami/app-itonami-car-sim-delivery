@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace publishSimulatorRelease {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     controllerDid: {
       displayName: 'ControllerDid';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -50,19 +56,37 @@ export namespace publishSimulatorRelease {
     isPublished: {
       displayName: 'IsPublished';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    releaseTag: {
-      displayName: 'ReleaseTag';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    releaseNotes: {
+      displayName: 'ReleaseNotes';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    releaseTimestamp: {
+      displayName: 'ReleaseTimestamp';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    releaseVersion: {
+      displayName: 'ReleaseVersion';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    sourceRepo: {
-      displayName: 'SourceRepo';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -80,10 +104,12 @@ export namespace publishSimulatorRelease {
   };
 
   /**
-   * Marks a simulator release as published and registers it in the artifact catalog.
+   * Promotes a simulator release to published status, making it available for deployment to the delivery surface.
    */
   export interface Params {
-    readonly controllerDid: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly controllerDid?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -95,11 +121,17 @@ export namespace publishSimulatorRelease {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isPublished: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly releaseTag: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sourceRepo: ActionParam.PrimitiveType<'string'>;
+    readonly releaseNotes?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly releaseTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly releaseVersion: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace publishSimulatorRelease {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a simulator release as published and registers it in the artifact catalog.
+     * Promotes a simulator release to published status, making it available for deployment to the delivery surface.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: publishSimulatorRelease.Params,
@@ -124,28 +156,32 @@ export namespace publishSimulatorRelease {
 }
 
 /**
- * Marks a simulator release as published and registers it in the artifact catalog.
+ * Promotes a simulator release to published status, making it available for deployment to the delivery surface.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} controllerDid
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} [controllerDid]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
- * @param {ActionParam.PrimitiveType<"string">} releaseTag
- * @param {ActionParam.PrimitiveType<"string">} sourceRepo
+ * @param {ActionParam.PrimitiveType<"boolean">} isPublished
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [releaseNotes]
+ * @param {ActionParam.PrimitiveType<"timestamp">} releaseTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} releaseVersion
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface publishSimulatorRelease extends ActionDefinition<publishSimulatorRelease.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'publishSimulatorRelease';
-    description: 'Marks a simulator release as published and registers it in the artifact catalog.';
+    description: 'Promotes a simulator release to published status, making it available for deployment to the delivery surface.';
     displayName: 'Publish Simulator Release';
     modifiedEntities: {
       SimulatorRelease: {

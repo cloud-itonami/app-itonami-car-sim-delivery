@@ -3,6 +3,7 @@ export {
   publishSimulatorRelease,
   runOperationalCheck,
   triggerBuildPipeline,
+  updateOperatorRunbook,
   validateWasmArtifact,
 } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
@@ -13,6 +14,8 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   BuildPipeline,
   DeliverySurface,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   OperationalCheck,
   OperatorRunbook,
   SimulatorRelease,
